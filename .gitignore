@@ -1,0 +1,12 @@
+.vscode 
+*.dSYM
+.pdf
+
+# Compiled object files
+*.o
+
+# Compiled executables
+a.out
+*.out
+*.exe
+main
