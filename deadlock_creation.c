@@ -101,8 +101,10 @@ void transfer(int from_id, int to_id,double amount){
     printf("Thread %ld: Locked account %d\n", (unsigned long)pthread_self(), from_id);
 
     // Simulate processing delay - gives other thread time to create deadlock
+
     sleep(100); // Sleep for 100 microseconds
-    printf("Thread %ld: Waiting for account %d\n", (unsigned long)pthread_self(), to_id); pthread_mutex_lock(&accounts[to_id].lock);
+    printf("Thread %ld: Waiting for account %d\n", (unsigned long)pthread_self(), to_id); 
+    pthread_mutex_lock(&accounts[to_id].lock);
 
     // If we get here, no deadlock occurred this time
     accounts[from_id].balance -= amount; accounts[to_id].balance += amount;
