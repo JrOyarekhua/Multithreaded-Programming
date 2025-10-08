@@ -10,3 +10,5 @@ a.out
 *.out
 *.exe
 main
+
+.DS_Store  
