@@ -77,15 +77,18 @@ void* teller_thread(void* arg) {
 
     int teller_id = *(int*)arg; // Cast void* to int* and dereference
 
+    unsigned int seed = time(NULL) + ((uintptr_t)pthread_self());
+
+
     // Perform multiple transactions
     for (int i = 0; i < TRANSACTIONS_PER_TELLER; i++) { 
         int arr_size = sizeof(accounts) / sizeof(accounts[0]);
         // Select random account in between 1 and n 
 
-        int rand_acc_one = rand() % arr_size;
-        int rand_acc_two = rand() % arr_size;
+        int rand_acc_one = rand_r(&seed) % arr_size;
+        int rand_acc_two = rand_r(&seed) % arr_size;
 
-        double rd_ammount = rand() %  40001 + 1;
+        double rd_ammount = rand_r(&seed) %  40001 + 1;
 
         transfer(rand_acc_one, rand_acc_two,rd_ammount);
       
@@ -95,7 +98,7 @@ void* teller_thread(void* arg) {
 
 //void transfer
 void transfer(int from_id, int to_id,double amount){
-    printf("thread %ld: attempring to transfer from %d to %d\n", (unsigned long)pthread_self(),from_id,to_id);
+    printf("thread %ld: attempring to transfer %.2lf$ from %d to %d\n", (unsigned long)pthread_self(),amount,from_id,to_id);
 
     pthread_mutex_lock(&accounts[from_id].lock);
     printf("Thread %ld: Locked account %d\n", (unsigned long)pthread_self(), from_id);

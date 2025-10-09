@@ -86,26 +86,29 @@ void* teller_thread(void* arg) {
 
     int teller_id = *(int*)arg; // Cast void* to int* and dereference
 
+    unsigned int seed = time(NULL) + ((uintptr_t)pthread_self());
+
+
     // Perform multiple transactions
     for (int i = 0; i < TRANSACTIONS_PER_TELLER; i++) { 
         int arr_size = sizeof(accounts) / sizeof(accounts[0]);
         // Select random account in between 1 and n 
-        int rd_account_idx = rand() % arr_size;
+        int rd_account_idx = rand_r(&seed) % arr_size;
 
 
-        int rd_operation_num = rand() % 2 + 1;
-        double rd_ammount = rand() %  40001 + 1;
+        int rd_operation_num = rand_r(&seed) % 2 + 1;
+        double rd_amount = rand_r(&seed) %  40001 + 1;
 
         double old_amount;
         double new_amount;
 
         pthread_mutex_lock(&print_lock);
-        printf("Teller %d performing a %s to account %d\n", teller_id , rd_operation_num == 1 ? "deposit" : "withdrawal", rd_account_idx);
+        printf("Teller %d performing a %s of %.2f to account %d\n", teller_id , rd_operation_num == 1 ? "deposit" : "withdrawal",rd_amount, rd_account_idx);
         // write transaction logic in here. function should return all neccesary info to print to stdout
         Op_return transaction_return;
         if(rd_operation_num == 1){
             // deposit 
-            transaction_return = deposit(&accounts[rd_account_idx], rd_ammount);
+            transaction_return = deposit(&accounts[rd_account_idx], rd_amount);
             printf("Old Amount: %.2lf$, New Amount: %.2lf$, Amount deposited: %.2lf$, Transaction Count: %d\n",
                    transaction_return.old_balance,
                    transaction_return.new_balance,
@@ -113,7 +116,7 @@ void* teller_thread(void* arg) {
                    accounts[rd_account_idx].transaction_count);
         }else{
             // withdrawal 
-            transaction_return = withdraw(&accounts[rd_account_idx], rd_ammount);
+            transaction_return = withdraw(&accounts[rd_account_idx], rd_amount);
             if(transaction_return.new_balance == transaction_return.old_balance){
                 printf("Unable to withdraw due to insufficient funds (Transaction Count: %d)\n",
                        accounts[rd_account_idx].transaction_count);

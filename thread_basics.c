@@ -32,7 +32,7 @@ int main()
     // create accounts with a random balance
     for(int i=0; i < NUM_ACCOUNTS; i++){
         // generate a random number between 1,000 and 5,000
-        int rd_num = rand() % (5000 - 1000 + 1) + 1000;
+        int rd_num = rand() % (50000 - 10000 + 1) + 10000;
 
         // create an account and store in array
         Account account = {i,(double) rd_num,0};
@@ -68,7 +68,7 @@ void* teller_thread(void* arg) {
 
 
         int rd_operation_num = rand() % 2 + 1;
-        double rd_ammount = rand() %  40001 + 1;
+        double rd_ammount = rand() %  4001 + 1;
 
         
         printf("selected random account %d\n", rd_account_idx);

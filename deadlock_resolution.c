@@ -84,15 +84,17 @@ void* teller_thread(void* arg) {
 
     int teller_id = *(int*)arg; // Cast void* to int* and dereference
 
+    unsigned int seed = time(NULL) + ((uintptr_t)pthread_self());
+
     // Perform multiple transactions
     for (int i = 0; i < TRANSACTIONS_PER_TELLER; i++) { 
         int arr_size = sizeof(accounts) / sizeof(accounts[0]);
         // Select random account in between 1 and n 
 
-        int rand_acc_one = rand() % arr_size;
-        int rand_acc_two = rand() % arr_size;
+        int rand_acc_one = rand_r(&seed) % arr_size;
+        int rand_acc_two = rand_r(&seed) % arr_size;
 
-        double rd_ammount = rand() %  2001 + 1;
+        double rd_ammount = rand_r(&seed) %  2001 + 1;
 
         safe_transfer(rand_acc_one, rand_acc_two,rd_ammount);
       
@@ -128,6 +130,7 @@ void safe_transfer(int from_id, int to_id,double amount){
         accounts[from_id].balance -= amount; 
     }
     accounts[to_id].balance += amount;
+    
 
     printf("new account %d balance:%.2lf$ (initiator). New account %d balance: %.2lf$ (recipient).\n", from_id, accounts[from_id].balance, to_id, accounts[to_id].balance);
     pthread_mutex_unlock(&accounts[second].lock); 
